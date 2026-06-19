@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MindMeter — Student Stress Predictor</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- Chart.js Library -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Glowing Background Orbs -->
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="nav-inner">
+      <div class="logo" id="logo">
+        <div class="logo-dot"></div>
+        MindMeter
+      </div>
+      <div class="nav-badge">AI-Powered · Full-Stack</div>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <!-- Hero Header -->
+    <header class="hero">
+      <div class="hero-tag">
+        <span>🧠</span>
+        Student Stress Analysis Platform
+      </div>
+      <h1>Predict & Understand<br><span>Academic Stress</span></h1>
+      <p>Enter your academic and lifestyle data below. Our predictive engine analyzes 15+ factors to assess your stress risk level and provide personalized, actionable recommendations.</p>
+      
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-num">15+</div>
+          <div class="stat-label">Data Factors</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">4</div>
+          <div class="stat-label">Stress Levels</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="engine-mode-stat">API</div>
+          <div class="stat-label">Prediction Engine</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Content Grid -->
+    <main class="main-grid">
+      
+      <!-- Left Column: Input Form -->
+      <section class="form-section">
+        <div class="form-card">
+          <div class="form-header">
+            <div class="form-icon">📊</div>
+            <div>
+              <div class="form-title">Student Data Input</div>
+              <div class="form-sub">Fill all sections for accurate prediction</div>
+            </div>
+          </div>
+
+          <!-- Academic Factors -->
+          <div class="section">
+            <div class="section-label">📚 Academic Factors</div>
+            <div class="slider-group">
+              <div class="slider-row">
+                <div class="slider-meta">
+                  <span class="slider-name">Study Hours / Day</span>
+                  <span class="slider-val" id="v-study" style="color:var(--accent)">5</span>
+                </div>
+                <input type="range" min="0" max="16" step="0.5" value="5" id="s-study">
+              </div>
+              <div class="slider-row">
+                <div class="slider-meta">
+                  <span class="slider-name">Assignments Pending</span>
+                  <span class="slider-val" id="v-assign" style="color:var(--accent)">3</span>
+                </div>
+                <input type="range" min="0" max="20" step="1" value="3" id="s-assign">
+              </div>
+              <div class="slider-row">
+                <div class="slider-meta">
+                  <span class="slider-name">Exam Prep (% complete)</span>
+                  <span class="slider-val" id="v-exam" style="color:var(--accent)">45</span>
+                </div>
+                <input type="range" min="0" max="100" step="5" value="45" id="s-exam">
+              </div>
+              <div class="slider-row">
+                <div class="slider-meta">
+                  <span class="slider-name">CGPA / GPA (out of 10)</span>
+                  <span class="slider-val" id="v-cgpa" style="color:var(--accent)">7.2</span>
+                </div>
+                <input type="range" min="0" max="10" step="0.1" value="7.2" id="s-cgpa">
+              </div>
+            </div>
+          </div>
+
+          <!-- Lifestyle & Health Factors -->
+          <div class="section">
+            <div class="section-label">🌙 Lifestyle & Health</div>
+            <div class="slider-group">
+              <div class="slider-row">
+                <div class="slider-meta">
+                  <span class="slider-name">Sleep Hours / Day</span>
+                  <span class="slider-val" id="v-sleep" style="color:var(--cyan)">6</span>
+                </div>
+                <input type="range" min="2" max="12" step="0.5" value="6" id="s-sleep">
+              </div>
+              <div class="slider-row">
+                <div class="slider-meta">
+                  <span class="slider-name">Physical Activity (hrs/week)</span>
+                  <span class="slider-val" id="v-exercise" style="color:var(--cyan)">3</span>
+                </div>
+                <input type="range" min="0" max="20" step="0.5" value="3" id="s-exercise">
+              </div>
+              <div class="slider-row">
+                <div class="slider-meta">
+                  <span class="slider-name">Screen Time (hrs/day)</span>
+                  <span class="slider-val" id="v-screen" style="color:var(--cyan)">6</span>
+                </div>
+                <input type="range" min="0" max="18" step="0.5" value="6" id="s-screen">
+              </div>
+              <div class="slider-row">
+                <div class="slider-meta">
+                  <span class="slider-name">Meals per Day</span>
+                  <span class="slider-val" id="v-meals" style="color:var(--cyan)">3</span>
+                </div>
+                <input type="range" min="1" max="6" step="1" value="3" id="s-meals">
+              </div>
+            </div>
+          </div>
+
+          <!-- Psychological Factors -->
+          <div class="section">
+            <div class="section-label">💭 Psychological State</div>
+            <div class="slider-group">
+              <div class="slider-row">
+                <div class="slider-meta">
+                  <span class="slider-name">Anxiety Level (1-10)</span>
+                  <span class="slider-val" id="v-anxiety" style="color:var(--orange)">4</span>
+                </div>
+                <input type="range" min="1" max="10" step="1" value="4" id="s-anxiety">
+              </div>
+              <div class="slider-row">
+                <div class="slider-meta">
+                  <span class="slider-name">Social Pressure (1-10)</span>
+                  <span class="slider-val" id="v-social" style="color:var(--orange)">5</span>
+                </div>
+                <input type="range" min="1" max="10" step="1" value="5" id="s-social">
+              </div>
+              <div class="slider-row">
+                <div class="slider-meta">
+                  <span class="slider-name">Motivation Level (1-10)</span>
+                  <span class="slider-val" id="v-motivation" style="color:var(--orange)">6</span>
+                </div>
+                <input type="range" min="1" max="10" step="1" value="6" id="s-motivation">
+              </div>
+            </div>
+          </div>
+
+          <!-- Profile / Demographics -->
+          <div class="section">
+            <div class="section-label">👤 Profile</div>
+            <div class="input-grid">
+              <div class="input-group">
+                <label for="sem">Semester / Year</label>
+                <select id="sem">
+                  <option value="1">1st Semester</option>
+                  <option value="2">2nd Semester</option>
+                  <option value="3">3rd Semester</option>
+                  <option value="4" selected>4th Semester</option>
+                  <option value="5">5th Semester</option>
+                  <option value="6">6th Semester</option>
+                  <option value="7">7th Semester</option>
+                  <option value="8">8th Semester</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label for="course">Course Type</label>
+                <select id="course">
+                  <option value="engineering" selected>Engineering / Tech</option>
+                  <option value="medicine">Medical / Health</option>
+                  <option value="arts">Arts / Humanities</option>
+                  <option value="commerce">Commerce / MBA</option>
+                  <option value="science">Pure Science</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label for="attendance">Attendance (%)</label>
+                <select id="attendance">
+                  <option value="95">95%+</option>
+                  <option value="85" selected>85-94%</option>
+                  <option value="75">75-84%</option>
+                  <option value="65">65-74%</option>
+                  <option value="50">Below 65%</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label for="financial">Financial Stress</label>
+                <select id="financial">
+                  <option value="1">None</option>
+                  <option value="3" selected>Mild</option>
+                  <option value="6">Moderate</option>
+                  <option value="9">Severe</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Stressors -->
+          <div class="section">
+            <div class="section-label">⚡ Active Stressors</div>
+            <div class="check-grid" id="stressor-grid">
+              <div class="check-item" data-val="3">
+                <div class="check-box">✓</div>
+                <span class="check-text">Exam Week</span>
+              </div>
+              <div class="check-item" data-val="2">
+                <div class="check-box">✓</div>
+                <span class="check-text">Project Deadline</span>
+              </div>
+              <div class="check-item" data-val="2">
+                <div class="check-box">✓</div>
+                <span class="check-text">Placement Pressure</span>
+              </div>
+              <div class="check-item" data-val="2">
+                <div class="check-box">✓</div>
+                <span class="check-text">Family Issues</span>
+              </div>
+              <div class="check-item" data-val="1">
+                <div class="check-box">✓</div>
+                <span class="check-text">Hostel Problems</span>
+              </div>
+              <div class="check-item" data-val="1">
+                <div class="check-box">✓</div>
+                <span class="check-text">Relationship Stress</span>
+              </div>
+              <div class="check-item" data-val="2">
+                <div class="check-box">✓</div>
+                <span class="check-text">Health Issues</span>
+              </div>
+              <div class="check-item" data-val="1">
+                <div class="check-box">✓</div>
+                <span class="check-text">Part-time Job</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Button -->
+          <div class="predict-wrap">
+            <button class="predict-btn" id="predict-btn">
+              🔍 Analyze My Stress Level
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Sidebar Dashboard -->
+      <aside class="sidebar">
+        
+        <!-- Results Card -->
+        <div class="result-card" id="result-card">
+          <div class="result-header">
+            <div class="result-label">Stress Analysis Result</div>
+          </div>
+          
+          <!-- Gauge Visualization -->
+          <div class="gauge-wrap">
+            <svg class="gauge-svg" width="220" height="130" viewBox="0 0 220 130">
+              <defs>
+                <linearGradient id="glow-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" style="stop-color:#34d399"/>
+                  <stop offset="33%" style="stop-color:#fbbf24"/>
+                  <stop offset="66%" style="stop-color:#fb923c"/>
+                  <stop offset="100%" style="stop-color:#f87171"/>
+                </linearGradient>
+              </defs>
+              <!-- Background Arc -->
+              <path d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="14" stroke-linecap="round"/>
+              <!-- Filled Score Arc -->
+              <path id="gauge-arc" d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="url(#glow-grad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283" style="transition: stroke-dashoffset 1.2s cubic-bezier(0.34,1.56,0.64,1)"/>
+              <!-- Needle Pointer -->
+              <g id="gauge-needle" style="transform-origin: 110px 110px; transform: rotate(-90deg); transition: transform 1.2s cubic-bezier(0.34,1.56,0.64,1)">
+                <line x1="110" y1="110" x2="110" y2="36" stroke="white" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>
+                <circle cx="110" cy="110" r="6" fill="white" opacity="0.9"/>
+              </g>
+              <!-- Score and Category labels -->
+              <text id="gauge-score" x="110" y="100" text-anchor="middle" class="gauge-score-text">--</text>
+              <text id="gauge-level" x="110" y="118" text-anchor="middle" class="gauge-level-text">Run analysis</text>
+            </svg>
+          </div>
+
+          <!-- AI Insight Box -->
+          <div class="ai-box" id="ai-box">
+            <div class="ai-box-label">✦ AI Insight</div>
+            <div id="ai-insight-text"></div>
+          </div>
+
+          <!-- Factor Progress Bars -->
+          <div class="factors-wrap" id="factors-wrap" style="display:none">
+            <div class="factors-title">Contributing Factors</div>
+            <div class="factor-item">
+              <div class="factor-head">
+                <span class="factor-name">Academic Load</span>
+                <span class="factor-pct" id="fp-academic">0%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="fb-academic"></div></div>
+            </div>
+            <div class="factor-item">
+              <div class="factor-head">
+                <span class="factor-name">Sleep & Health</span>
+                <span class="factor-pct" id="fp-health">0%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="fb-health"></div></div>
+            </div>
+            <div class="factor-item">
+              <div class="factor-head">
+                <span class="factor-name">Psychological</span>
+                <span class="factor-pct" id="fp-psych">0%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="fb-psych"></div></div>
+            </div>
+            <div class="factor-item">
+              <div class="factor-head">
+                <span class="factor-name">External Stressors</span>
+                <span class="factor-pct" id="fp-external">0%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="fb-external"></div></div>
+            </div>
+          </div>
+
+          <!-- Chart.js Radar Chart Visualization -->
+          <div class="chart-wrap" id="chart-wrap">
+            <canvas id="radarChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Recommendations Card -->
+        <div class="recs-card" id="recs-card">
+          <div class="recs-title">💡 Recommendations</div>
+          <div id="recs-list">
+            <div class="empty-state">
+              <div class="empty-icon">🎯</div>
+              <div class="empty-text">Run the stress analysis to get<br>personalized recommendations</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Analysis History -->
+        <div class="history-card" id="history-card" style="display:none">
+          <div class="history-title">Recent Analyses</div>
+          <div class="history-list" id="history-list"></div>
+        </div>
+
+      </aside>
+    </main>
+  </div>
+
+  <!-- Loading Animation Overlay -->
+  <div class="loading-overlay" id="loading">
+    <div class="spinner"></div>
+    <div class="loading-steps">
+      <div class="loading-step" id="ls1">Collecting student data...</div>
+      <div class="loading-step" id="ls2">Running stress model...</div>
+      <div class="loading-step" id="ls3">Generating insights...</div>
+    </div>
+  </div>
+
+  <!-- Dynamic Toast Banner -->
+  <div class="toast" id="toast"></div>
+
+  <!-- JS Logic -->
+  <script src="js/app.js"></script>
+</body>
+</html>
