@@ -49,7 +49,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // Load history from localStorage
   loadLocalHistory();
 
-  // Test server connectivity on load to display appropriate model indicator
+  // Initialize Settings Modal UI
+  initSettingsModal();
+
+  // Test server/client connectivity on load to display appropriate model indicator
   checkConnection();
 });
 
@@ -61,10 +64,83 @@ function updateTrack(id) {
   el.style.background = `linear-gradient(to right, var(--accent) ${pct}%, rgba(255,255,255,0.08) ${pct}%)`;
 }
 
+// INITIALIZE SETTINGS MODAL INTERFACE
+function initSettingsModal() {
+  const modal = document.getElementById('settings-modal');
+  const btn = document.getElementById('settings-btn');
+  const close = document.getElementById('settings-modal-close');
+  const input = document.getElementById('api-key-input');
+  const togglePass = document.getElementById('toggle-password-btn');
+  const saveBtn = document.getElementById('settings-save-btn');
+  const clearBtn = document.getElementById('settings-clear-btn');
+
+  if (!modal || !btn) return;
+
+  // Load stored key on load
+  const savedKey = localStorage.getItem('mindmeter_gemini_key');
+  if (savedKey) {
+    input.value = savedKey;
+  }
+
+  // Open modal
+  btn.addEventListener('click', () => {
+    modal.classList.add('active');
+  });
+
+  // Close modal
+  const closeModal = () => modal.classList.remove('active');
+  close.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  // Toggle password visibility
+  togglePass.addEventListener('click', () => {
+    const isPass = input.type === 'password';
+    input.type = isPass ? 'text' : 'password';
+    togglePass.textContent = isPass ? '🔒' : '👁️';
+  });
+
+  // Save Settings
+  saveBtn.addEventListener('click', () => {
+    const key = input.value.trim();
+    if (key) {
+      localStorage.setItem('mindmeter_gemini_key', key);
+      showToast('API Key saved successfully!', '⚙️');
+    } else {
+      localStorage.removeItem('mindmeter_gemini_key');
+      showToast('API Key removed.', '⚙️');
+    }
+    closeModal();
+    checkConnection();
+  });
+
+  // Clear Settings
+  clearBtn.addEventListener('click', () => {
+    input.value = '';
+    localStorage.removeItem('mindmeter_gemini_key');
+    showToast('API Key cleared.', '⚙️');
+    closeModal();
+    checkConnection();
+  });
+}
+
 // CHECK BACKEND CONNECTIVITY AND STATUS
 async function checkConnection() {
   const badge = document.querySelector('.nav-badge');
   const engineStat = document.getElementById('engine-mode-stat');
+  
+  // Check if a client-side Gemini key is stored
+  const localKey = localStorage.getItem('mindmeter_gemini_key');
+  if (localKey && localKey.trim() !== '') {
+    badge.textContent = "Browser AI Mode";
+    badge.style.borderColor = "var(--accent2)";
+    badge.style.color = "var(--accent2)";
+    badge.style.background = "rgba(167, 139, 250, 0.08)";
+    engineStat.textContent = "GEMINI CLIENT";
+    return;
+  }
+
   try {
     const res = await fetch('/api/predict', {
       method: 'POST',
@@ -72,7 +148,6 @@ async function checkConnection() {
       body: JSON.stringify({ test: true })
     });
     
-    // Simple verification check response
     if (res.status === 200) {
       badge.textContent = "Server Online";
       badge.style.borderColor = "var(--green)";
@@ -125,6 +200,26 @@ async function runPrediction() {
 
   const data = collectData();
 
+  // Check if we have a client-side Gemini key
+  const localKey = localStorage.getItem('mindmeter_gemini_key');
+  if (localKey && localKey.trim() !== '') {
+    try {
+      const result = await predictWithGeminiClient(data, localKey);
+      renderResults(result);
+      showToast('Client-side AI analysis complete!', '✦');
+      return;
+    } catch (error) {
+      console.error('Client-side Gemini API error, falling back to local client model:', error);
+      const result = localClientFallback(data);
+      renderResults(result);
+      showToast('API failed. Local model used.', '⚠️');
+      return;
+    } finally {
+      document.getElementById('loading').classList.remove('active');
+      btn.disabled = false;
+    }
+  }
+
   try {
     const res = await fetch(API_URL, {
       method: 'POST',
@@ -149,6 +244,87 @@ async function runPrediction() {
     document.getElementById('loading').classList.remove('active');
     btn.disabled = false;
   }
+}
+
+// CLIENT-SIDE GEMINI API ENGINE (DIRECT BROWSER REQUESTS)
+async function predictWithGeminiClient(data, apiKey) {
+  const activeStressorsStr = data.active_stressors && data.active_stressors.length > 0 
+    ? data.active_stressors.join(', ') 
+    : 'None';
+
+  const prompt = `You are an expert psychologist and data scientist specializing in student mental health. 
+Analyze the following student data and predict their academic stress level.
+
+STUDENT DATA:
+- Study Hours/Day: ${data.study_hours} hrs
+- Assignments Pending: ${data.assignments_pending}
+- Exam Preparation: ${data.exam_prep_pct}% complete
+- CGPA: ${data.cgpa}/10
+- Sleep: ${data.sleep_hours} hrs/day
+- Exercise: ${data.exercise_hrs_week} hrs/week
+- Screen Time: ${data.screen_time} hrs/day
+- Meals/Day: ${data.meals_per_day}
+- Anxiety Level: ${data.anxiety_level}/10
+- Social Pressure: ${data.social_pressure}/10
+- Motivation: ${data.motivation}/10
+- Semester: ${data.semester}
+- Course/Major: ${data.course}
+- Attendance Level: ${data.attendance}%
+- Financial Stress: ${data.financial_stress}/10
+- Active Stressors: ${activeStressorsStr}
+
+Based on this data, compute:
+1. An overall stress_score (0 to 100).
+2. A stress_level (Low [0-30], Moderate [31-55], High [56-75], Critical [76-100]).
+3. A personalized summary (2 sentences) explaining key specific contributors (cite their numbers directly, e.g. sleep hours or anxiety level).
+4. Sub-factor stress breakdowns (0 to 100) for: academic, health, psychological, external.
+5. Exactly 4 actionable, highly tailored recommendations based on their weakest areas (each with a type from: sleep, exercise, study, mental, social, health, time, break).
+
+Return ONLY a JSON object matching this structure:
+{
+  "stress_score": <number 0-100>,
+  "stress_level": "Low|Moderate|High|Critical",
+  "summary": "String",
+  "factors": {
+    "academic": <number 0-100>,
+    "health": <number 0-100>,
+    "psychological": <number 0-100>,
+    "external": <number 0-100>
+  },
+  "recommendations": [
+    {"type": "sleep|exercise|study|mental|social|health|time|break", "title": "String", "desc": "String"},
+    {"type": "...", "title": "...", "desc": "..."},
+    {"type": "...", "title": "...", "desc": "..."},
+    {"type": "...", "title": "...", "desc": "..."}
+  ]
+}`;
+
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      contents: [{
+        parts: [{
+          text: prompt
+        }]
+      }],
+      generationConfig: {
+        responseMimeType: "application/json",
+        temperature: 0.2
+      }
+    })
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Gemini API request failed: ${res.status} - ${errText}`);
+  }
+
+  const json = await res.json();
+  const textResponse = json.candidates[0].content.parts[0].text;
+  return JSON.parse(textResponse.trim());
 }
 
 // RENDER ALL DATA TO INTERFACE

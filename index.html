@@ -21,7 +21,6 @@
   <!-- Glowing Background Orbs -->
   <div class="orb orb1"></div>
   <div class="orb orb2"></div>
-
   <!-- Navigation -->
   <nav>
     <div class="nav-inner">
@@ -29,10 +28,12 @@
         <div class="logo-dot"></div>
         MindMeter
       </div>
-      <div class="nav-badge">AI-Powered · Full-Stack</div>
+      <div class="nav-actions">
+        <button class="settings-toggle-btn" id="settings-btn" title="API Configuration">⚙️ API Settings</button>
+        <div class="nav-badge">AI-Powered · Full-Stack</div>
+      </div>
     </div>
   </nav>
-
   <div class="wrap">
     <!-- Hero Header -->
     <header class="hero">
@@ -367,6 +368,32 @@
 
       </aside>
     </main>
+  </div>
+
+  <!-- API Settings Modal -->
+  <div class="settings-modal-overlay" id="settings-modal">
+    <div class="settings-modal-card">
+      <div class="settings-modal-header">
+        <h3>⚙️ API Settings</h3>
+        <button class="settings-modal-close" id="settings-modal-close">&times;</button>
+      </div>
+      <div class="settings-modal-body">
+        <p class="settings-modal-desc">
+          To run the Gemini AI model directly in your browser, paste your Gemini API Key. It is stored securely in your browser's local storage.
+        </p>
+        <div class="settings-input-group">
+          <label for="api-key-input">Gemini API Key</label>
+          <div class="settings-input-wrapper">
+            <input type="password" id="api-key-input" placeholder="Enter Gemini API key (AIzaSy...)">
+            <button class="toggle-password-btn" id="toggle-password-btn" type="button">👁️</button>
+          </div>
+        </div>
+        <div class="settings-modal-actions">
+          <button class="settings-save-btn" id="settings-save-btn">Save Key</button>
+          <button class="settings-clear-btn" id="settings-clear-btn">Clear Key</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Loading Animation Overlay -->
